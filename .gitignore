@@ -2,3 +2,4 @@ notes/*
 !notes/.gitkeep
 *.pdf
 *.json
+.env
