@@ -118,9 +118,58 @@ def summerize_book(client):
                 )
 
 
+ANKI_SYS = open("system_prompts/anki.md", "r").read()
+
+
+def generate_anki_cards(client: genai.Client, chapter_name, section_name, contents):
+    contents = " ".join(contents).strip()
+    response = client.models.generate_content(
+        model="gemini-2.5-flash-lite",
+        config=types.GenerateContentConfig(
+            system_instruction=ANKI_SYS,
+        ),
+        contents=f"{chapter_name} - {section_name}\n\n{contents}",
+    )
+    return response.text
+
+
+def anki_runner(client: genai.Client, chapter_name, section_name, contents):
+    path = join("anki_decks", chapter_name, section_name + ".csv")
+    if exists(path):
+        return
+
+    print("Generating Anki Deck:", chapter_name, "-", section_name, file=sys.stderr)
+    os.makedirs(dirname(path), exist_ok=True)
+
+    cont = generate_anki_cards(client, chapter_name, section_name, contents)
+    if cont:
+        with open(path, "w") as f:
+            f.write(cont)
+    else:
+        print("No content returned for:", chapter_name, "-", section_name, file=sys.stderr)
+
+
+def generate_anki_book(client):
+    chapters = gen_or_create_pages()
+    with ThreadPoolExecutor(max_workers=8) as exec:
+        for chap in chapters.keys():
+            for sec in chapters[chap].keys():
+                exec.submit(
+                    anki_runner, client, chap, sec, " ".join(chapters[chap][sec])
+                )
+
+
 def main():
     client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
-    summerize_book(client)
+
+    args = sys.argv[1:]
+    if not args:
+        args = ["notes"]
+
+    if "notes" in args or "all" in args:
+        summerize_book(client)
+    if "anki" in args or "all" in args:
+        generate_anki_book(client)
 
 
 

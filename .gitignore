@@ -5,3 +5,4 @@ notes/*
 .env
 .venv/
 __pycache__/
+anki_decks/
