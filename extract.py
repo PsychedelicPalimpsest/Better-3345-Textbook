@@ -86,7 +86,7 @@ def summerize_chaper(client: genai.Client, chapter_name, section_name, contents)
         config=types.GenerateContentConfig(
             system_instruction=NOTEGEN_SYS,
         ),
-        contents=f"{chapter_name}\n{section_name}\n\n{contents}",
+        contents=f"{chapter_name} - {section_name}\n\n{contents}",
     )
     return response.text
 
