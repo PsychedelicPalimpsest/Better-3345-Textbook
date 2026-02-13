@@ -82,9 +82,10 @@ def gen_or_create_pages():
 def summerize_chaper(client: genai.Client, chapter_name, section_name, contents):
     contents = " ".join(contents).strip()
     response = client.models.generate_content(
-        model="gemini-3-flash-preview",
+        model="gemini-2.5-flash-lite",
         config=types.GenerateContentConfig(
             system_instruction=NOTEGEN_SYS,
+            thinking_config=types.ThinkingConfig(include_thoughts=True),
         ),
         contents=f"{chapter_name} - {section_name}\n\n{contents}",
     )
